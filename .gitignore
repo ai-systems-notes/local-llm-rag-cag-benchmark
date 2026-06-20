@@ -1,0 +1,32 @@
+# ===== 機微情報 =====
+# 実APIキー（Gemini）。テンプレは .env.example を参照
+.env
+
+# ===== Python 仮想環境 / キャッシュ =====
+.venv/
+__pycache__/
+*.py[cod]
+
+# ===== HuggingFace モデルキャッシュ（HF_HOME）=====
+.cache/
+
+# ===== エディタ・ツールのローカル設定 =====
+.claude/
+CLAUDE.md
+
+# ===== OS ノイズ =====
+.DS_Store
+Thumbs.db
+
+# ===== リポジトリのスコープ外 =====
+# 記事は Git に上げない（3 記事め執筆中・フォルダ構成は後で整理する）
+articles/
+
+# 採点の生ログ・実行結果（今回は push しない）
+results/
+
+# data/ は「ソース」のみ追跡する：story.md / questions.jsonl
+# 以下は生成物なので無視（chunk_story → build_embeddings の順で再生成可能）
+data/chunks.jsonl
+data/embeddings.npy
+data/index.faiss
