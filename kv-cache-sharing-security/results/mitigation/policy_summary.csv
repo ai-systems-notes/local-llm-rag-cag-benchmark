@@ -1,0 +1,9 @@
+prompt_profile,policy,n,ttft_median_ms,local_cache_hit_tokens_delta_sum,local_compute_tokens_delta_sum
+hakoniwa_medium,isolated_namespace,20,278.5020489991439,0.0,36740.0
+hakoniwa_medium,isolated_namespace_warm,10,71.95724049961427,15840.0,2530.0
+hakoniwa_medium,no_namespace,20,175.58245700092812,15840.0,20900.0
+hakoniwa_medium,shared_workspace_namespace,20,176.73008399833634,15840.0,20900.0
+minamo_long,isolated_namespace,20,514.3686520004849,0.0,69060.0
+minamo_long,isolated_namespace_warm,10,88.749213000483,31680.0,2850.0
+minamo_long,no_namespace,20,303.41115849842026,31680.0,37380.0
+minamo_long,shared_workspace_namespace,20,302.49267899853294,31680.0,37380.0

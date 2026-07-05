@@ -1,0 +1,15 @@
+prompt_profile,case,policy,salt_kind,expected_cache_reuse,n,repeat,ttft_median_ms,ttft_min_ms,ttft_max_ms,ttft_p95_ms,prefix_cache_hits_delta_sum,prefix_cache_queries_delta_sum,local_cache_hit_tokens_delta_sum,local_compute_tokens_delta_sum
+hakoniwa_medium,isolated_a_cold,isolated_namespace,actor_a,cold,10,12,278.2549529983953,275.3150149983412,282.49439999854076,282.49439999854076,0.0,18370.0,0.0,18370.0
+hakoniwa_medium,isolated_b_after_a,isolated_namespace,actor_b,no_hit_expected,10,12,278.7672595004551,276.6441159983515,280.77368099911837,280.77368099911837,0.0,18370.0,0.0,18370.0
+hakoniwa_medium,isolated_b_warm,isolated_namespace_warm,actor_b,hit_expected,10,12,71.95724049961427,66.09385199772078,77.17846599916811,77.17846599916811,15840.0,18370.0,15840.0,2530.0
+hakoniwa_medium,no_namespace_a_cold,no_namespace,none,cold,10,12,277.49737900012406,274.30302500215475,2618.7398089969065,2618.7398089969065,0.0,18370.0,0.0,18370.0
+hakoniwa_medium,no_namespace_b_after_a,no_namespace,none,hit_expected,10,12,72.73011049983324,66.25313100084895,76.86188899970148,76.86188899970148,15840.0,18370.0,15840.0,2530.0
+hakoniwa_medium,shared_workspace_a_cold,shared_workspace_namespace,workspace,cold,10,12,279.3782344997453,276.36968699880526,281.73310900092474,281.73310900092474,0.0,18370.0,0.0,18370.0
+hakoniwa_medium,shared_workspace_b_after_a,shared_workspace_namespace,workspace,hit_expected,10,12,73.58668649976607,63.95338999936939,77.09048099786742,77.09048099786742,15840.0,18370.0,15840.0,2530.0
+minamo_long,isolated_a_cold,isolated_namespace,actor_a,cold,10,24,512.269559501874,508.89513999936753,518.6756920011248,518.6756920011248,0.0,34530.0,0.0,34530.0
+minamo_long,isolated_b_after_a,isolated_namespace,actor_b,no_hit_expected,10,24,517.1349169995665,512.6780659993528,521.6126100021938,521.6126100021938,0.0,34530.0,0.0,34530.0
+minamo_long,isolated_b_warm,isolated_namespace_warm,actor_b,hit_expected,10,24,88.749213000483,82.11250800013659,97.0387120032683,97.0387120032683,31680.0,34530.0,31680.0,2850.0
+minamo_long,no_namespace_a_cold,no_namespace,none,cold,10,24,515.4401819982013,512.9090489972441,518.2339079983649,518.2339079983649,0.0,34530.0,0.0,34530.0
+minamo_long,no_namespace_b_after_a,no_namespace,none,hit_expected,10,24,86.6780074993585,82.2838669992052,93.91326799959643,93.91326799959643,31680.0,34530.0,31680.0,2850.0
+minamo_long,shared_workspace_a_cold,shared_workspace_namespace,workspace,cold,10,24,512.6725860009174,508.6138539991225,523.8745730021037,523.8745730021037,0.0,34530.0,0.0,34530.0
+minamo_long,shared_workspace_b_after_a,shared_workspace_namespace,workspace,hit_expected,10,24,90.21276000021317,80.59840300120413,96.37150399794336,96.37150399794336,31680.0,34530.0,31680.0,2850.0
