@@ -1,15 +1,25 @@
-# rag-cag-story-benchmark
+# local-llm-rag-cag-benchmark
 
-RAG と CAG を **「同じ題材・同じ質問・同じ採点者」** で正面から比較する、再現可能な日本語ベンチマークです。
-コンシューマ GPU（RTX 4070 12GB）+ vLLM だけで、自作の日本語小説への 50 問について **正答率・速度（TTFT）・トークンコスト** を実測します。
+コンシューマ GPU（RTX 4070 12GB）+ vLLM だけで、ローカル LLM を題材ごとに **再現可能な形で実測する** プロジェクトです。数字そのものより **「どの設計判断が結果を動かすか」** を確かめることを主眼にしています。
 
-比較を歪ませない条件づくり（リーク防止・前処理の作法・公平な採点）を主眼に置いていて、数字そのものより **「どの設計判断が結果を動かすか」** を確かめるための土台です。
+## 収録している実験
 
-> 実測の結果と考察は Qiita にまとめています。
+| 実験 | 主題 | 場所 |
+|---|---|---|
+| **RAG vs CAG** | 同じ題材・同じ質問・同じ採点者で、知識の渡し方だけを変えて正答率・速度・トークンコストを比較 | このファイル以下 / `src/`・`data/` |
+| **KV Cache 共有境界（cache_salt）** | ローカル LLM を複数人で共有すると Prefix Cache が「共有される内部状態」になることと、`cache_salt` による境界設計を実測 | [`kv-cache-sharing-security/`](kv-cache-sharing-security/) |
+
+いずれも RTX 4070 + vLLM で git clone から再現できる形にしています。各実験の詳細と結果は、それぞれのセクション / フォルダの README を参照してください。
+
+> RAG vs CAG の結果と考察は Qiita にまとめています。
 > - [ローカルLLM を動かすなら RAG より速くて正確な選択肢がある — CAG の実装と設計（実装編）](https://qiita.com/Marron-chan/items/d5fba42cacc95540c884)
 > - [ローカルLLMで CAG は RAG に勝てるか — 速度・精度を50問で実測（結果編）](https://qiita.com/Marron-chan/items/77d0892c4d19930bd455)
 
 ---
+
+# 実験1: RAG vs CAG
+
+RAG と CAG を **「同じ題材・同じ質問・同じ採点者」** で正面から比較する、再現可能な日本語ベンチマークです。自作の日本語小説への 50 問について **正答率・速度（TTFT）・トークンコスト** を実測します。比較を歪ませない条件づくり（リーク防止・前処理の作法・公平な採点）を主眼に置いています。
 
 ## 何を比較するか
 
@@ -106,11 +116,11 @@ docker logs -f vllm-server   # 起動ログ確認
 ## リポジトリ構成
 
 ```text
-rag-cag-story-benchmark/
+local-llm-rag-cag-benchmark/
 ├── README.md
 ├── requirements.txt
 ├── .env.example
-├── data/
+├── data/                             # 実験1: RAG vs CAG
 │   ├── story.md          # 自作小説（ソース）
 │   └── questions.jsonl   # 50問・6タイプ（ソース）
 ├── src/
@@ -122,12 +132,16 @@ rag-cag-story-benchmark/
 │   ├── cag_run.py               # CAG で 50 問に回答
 │   ├── judge_run.py             # LLM-as-a-Judge 採点
 │   └── download_model.py        # 埋め込みモデルの初回ダウンロード
-└── docker/
-    ├── start_vllm.sh
-    └── stop_vllm.sh
+├── docker/
+│   ├── start_vllm.sh
+│   └── stop_vllm.sh
+└── kv-cache-sharing-security/        # 実験2: KV Cache 共有境界（cache_salt）
+    ├── README.md                     #   再現手順と RTX 4070 実測結果
+    ├── scripts/                      #   専用 vLLM 起動 + 計測スクリプト
+    └── results/                      #   実測エビデンス（CSV / レポート）
 ```
 
-`data/{chunks.jsonl, embeddings.npy, index.faiss}` と `results/` は生成物のため追跡していません（上記パイプラインで再生成）。
+`data/{chunks.jsonl, embeddings.npy, index.faiss}` とルート直下の `results/` は生成物のため追跡していません（上記パイプラインで再生成）。実験2 の `kv-cache-sharing-security/results/` は実測エビデンスとして追跡します。
 
 ---
 

@@ -2,3 +2,8 @@ numpy>=1.26.0
 sentence-transformers>=3.0.0
 faiss-cpu>=1.7.4
 openai>=1.0.0
+# LLM-as-a-Judge（採点）用: judge_run.py / judge_cag_only.py が使用
+python-dotenv>=1.0.0
+google-genai>=1.0.0
+# サービング計測プローブ用: src/serving/probe_offload.py が使用
+requests>=2.28.0
