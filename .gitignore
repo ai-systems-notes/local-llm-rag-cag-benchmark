@@ -22,11 +22,5 @@ Thumbs.db
 # 記事は Git に上げない（3 記事め執筆中・フォルダ構成は後で整理する）
 articles/
 
-# 採点の生ログ・実行結果（今回は push しない）
-results/
-
-# data/ は「ソース」のみ追跡する：story.md / questions.jsonl
-# 以下は生成物なので無視（chunk_story → build_embeddings の順で再生成可能）
-data/chunks.jsonl
-data/embeddings.npy
-data/index.faiss
+# 計測結果と再現用データは記録として Git に保存する
+# results/、raw.csv、data/ の生成済みデータも追跡する

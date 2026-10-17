@@ -37,9 +37,12 @@ KV キャッシュを `--kv-cache-dtype fp8` で 8bit 化すると、GPU に常�
 | 項目 | baseline（BF16 KV） | fp8 KV |
 |---|---|---|
 | GPU 総 KV 容量 | 70,284 tok | **127,622 tok（1.82×）** |
-| CAG 採点（50 問） | 1.900 | 1.880（−0.02, judge ノイズ内） |
+| CAG 採点（50 問） | 1.900 | 1.880（−0.02, 採点のばらつき内） |
 
-- 精度は実質不変（50 問中 26 問がバイト一致、残りも文字類似 0.817 で正誤は不変）。表現が揺れるだけ。
+- 精度は実質不変。50 問中 26 問がバイト一致。文字類似（`difflib` 比率）は 50 問平均 0.817（一致分を含む）、
+  不一致 24 問のみなら平均 0.62 で言い回しは揺れる。それでも採点が動いたのは 3 問のみで
+  2→1 点が 2 問・1→2 点が 1 問と両方向にばらつく（0 点は両条件とも 1 問）。片側に崩れてはいない。
+  ただし出力が完全一致するわけではない。
 - 約 2 倍でなく 1.82 倍なのは、KV が伸びるのはフルアテンション層（32 層中 8 層）だけのため。
 - 注意: `--attention-backend flash_attn` は fp8 KV 非対応（外して FLASHINFER 自動選択）。
   `--calculate-kv-scales` はこのハイブリッドモデルでは無効（scale=1.0 固定・deprecated）。
@@ -51,7 +54,9 @@ KV キャッシュを `--kv-cache-dtype fp8` で 8bit 化すると、GPU に常�
 VRAM から溢れた KV を CPU RAM に退避し、再利用時に GPU へ戻す（`SimpleCPUOffloadConnector`, 8GB）。
 起動: `docker/start_vllm_offload.sh`。計測: `src/serving/probe_offload.py`。
 
-同 publisher・同 4B・同 FP8 で **アテンション構造だけ** を変えた 2 モデルで挙動が分かれた。
+同 publisher・同 4B・同 FP8 で、**アテンション構造が異なる** 2 モデルで挙動が分かれた
+（厳密には層数 36 対 32・マルチモーダル対応の有無も違うため完全な統制ではないが、後述のとおり
+ソース上の分岐は `has_mamba_layers` を起点にしている）。
 
 | | dense（Qwen3-4B-FP8） | GDN ハイブリッド（Qwen3.5-4B-FP8） |
 |---|---|---|
@@ -85,7 +90,24 @@ GDN では起動・オフロード・GPU ヒットまで動くのに、CPU 復�
   ハイブリッド（Qwen3.5 / Qwen3-Next）の KV 復元は、線形アテンションの再帰状態をブロック境界で
   退避・復元する正当性がこのビルドではまだ検証されておらず、scheduler と model の両方で明示的に塞がれている。
 - これは vLLM の実装状況依存であり、恒久的なモデルの制約ではない。`supports_mamba_prefix_caching` の
-  opt-in が GDN 系へ広がれば解消され得る（上流 issue #36780 / #38230）。
+  opt-in が GDN 系へ広がれば解消され得る。
+- **【重要・上流の変化】上記2重ガードのうち scheduler 側の `assert num_external_computed_tokens == 0` は
+  [PR #42554](https://github.com/vllm-project/vllm/pull/42554)（2026-06-04 マージ、v0.23.0 以降）で削除済み。**
+  本リポジトリの計測イメージ `vllm/vllm-openai:nightly` は 2026-05-23 ビルドで、計測は 2026-06-29 のため、
+  計測時点で既に upstream からは消えていた。7〜8月も Mamba CPU オフロード周りは前進（例 PR #51100,
+  2026-08-07「Fix Mamba all-mode CPU offload boundary alignment」）。
+  一方 **`qwen3_5.py` 側のガード（`NotImplementedError` と `SupportsMambaPrefixCaching` 未継承）は
+  2026-08-22 時点の main にも残存**しており、下記の第三者報告と符合する。ガードの解剖は
+  `0.21.1rc1.dev243` の断面として読むこと。
+  上流の状況（2026-08-22 時点）:
+  [issue #38230](https://github.com/vllm-project/vllm/issues/38230) は open で、2026-08-20 付けで
+  「nightly でも Qwen 3.5〜3.8 は KV オフロードと併用できない」という第三者報告あり。同 issue の起票者は
+  `HybridOffloadPlanner` を新規作成し既存 `MultiConnector` に HMA 対応を足したフォークで Qwen3.5-4B-FP8 を
+  動かしている（＝未実装であって不可能ではない）。ただし対応する
+  [PR #38261](https://github.com/vllm-project/vllm/pull/38261) は 2026-08-22 時点で未マージ。
+  [RFC #36780](https://github.com/vllm-project/vllm/issues/36780) は活動停止で自動クローズ。
+  offloading connector の HMA 対応は [PR #41445](https://github.com/vllm-project/vllm/pull/41445) で
+  2026-05 にマージ済み。
 
 ## 再現方法
 
